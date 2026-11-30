@@ -1,6 +1,6 @@
-/* Builds, tests and deploys the React app to GitHub Pages.
-   The site is fully static (HashRouter + relative assets), so the
-   build works from any sub-path — no server needed. */
+# Builds, tests and deploys the React app to GitHub Pages.
+# The site is fully static (HashRouter + relative assets), so the
+# build works from any sub-path — no server needed.
 
 name: Deploy to GitHub Pages
 
