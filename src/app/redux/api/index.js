@@ -16,8 +16,8 @@ export const KEYS = {
   equipment: "agri_equipment",
   maintenance: "agri_maintenance",
   activity: "agri_activity",
-  session: "agri_session",
-  users: "agri_users",
+  session: "agricore_session",
+  users: "agricore_users",
   ui: "agri_ui",
   alerts: "agri_alerts",
 };

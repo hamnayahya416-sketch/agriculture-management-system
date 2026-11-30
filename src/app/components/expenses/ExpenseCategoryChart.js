@@ -11,8 +11,9 @@ import { createSelector } from "@reduxjs/toolkit";
 import { selectExpenseItems } from "../../redux/selectors/entitySelectors.js";
 import Card from "../common/Card.js";
 import { formatMoney } from "../../utils/formatters.js";
+import CHART_COLORS from "../../assets/chartPalette.js";
 
-const COLORS = ["#00AB41", "#006B2A", "#F59E0B", "#7C3AED", "#DC2626", "#0F766E", "#64748B", "#DB2777"];
+const COLORS = CHART_COLORS;
 
 export const selectExpenseByCategory = createSelector([selectExpenseItems], (expenses) => {
   const totals = {};

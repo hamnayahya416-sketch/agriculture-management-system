@@ -3,6 +3,7 @@ import { useDispatch } from "react-redux";
 import Card from "../common/Card.js";
 import { ADDCROP, UPDATECROP } from "../../redux/actions/crops/index.js";
 import { showToast } from "../../redux/actions/ui/index.js";
+import { useAuth } from "../../auth/AuthContext.js";
 import {
   validateName,
   validateRequired,
@@ -28,6 +29,7 @@ const emptyForm = {
 
 export default function CropForm({ crop, onDone }) {
   const dispatch = useDispatch();
+  const { user } = useAuth();
   const [form, setForm] = useState(emptyForm);
   const [errors, setErrors] = useState({});
 
@@ -98,6 +100,9 @@ export default function CropForm({ crop, onDone }) {
       harvestQty: Number(form.harvestQty),
       unit: form.unit,
       price: form.price === "" ? 0 : Number(form.price),
+      /* New crops belong to the signed-in user (Module 1 ownership).
+         Edits never send it, so the original owner is preserved. */
+      ...(crop ? {} : user && user.id ? { createdBy: user.id } : {}),
     };
 
     const onSuccess = () => {

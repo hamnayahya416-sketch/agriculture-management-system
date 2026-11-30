@@ -1,4 +1,4 @@
-import { KEYS, writeValue, removeValue } from "../api/index.js";
+import { KEYS, writeValue } from "../api/index.js";
 
 /* Namespaces that persist, mapped to their localStorage key. */
 const PERSIST_MAP = {
@@ -15,7 +15,6 @@ const PERSIST_MAP = {
   activity: KEYS.activity,
   alerts: KEYS.alerts,
   ui: KEYS.ui,
-  user: KEYS.session,
 };
 
 /* Which state field holds the list for each list slice. */
@@ -31,12 +30,8 @@ const LIST_KEY = {
   maintenance: "services",
 };
 
-/* Only successful mutations are written — requests/failures never touch storage. */
-function opOf(type) {
-  const parts = type.split("/");
-  return parts[1] || "";
-}
-
+/* Auth (agricore_users / agricore_session) is persisted by the AuthContext,
+   never by this middleware — only successful data mutations are written. */
 function serialize(namespace, sliceState) {
   if (LIST_KEY[namespace]) return sliceState[LIST_KEY[namespace]] || [];
   if (namespace === "inventory") {
@@ -45,9 +40,8 @@ function serialize(namespace, sliceState) {
   if (namespace === "activity") return sliceState.logs || [];
   if (namespace === "alerts") return { dismissed: sliceState.dismissed || [] };
   if (namespace === "ui") {
-    return { theme: sliceState.theme, sidebarCollapsed: sliceState.sidebarCollapsed };
+    return { sidebarCollapsed: sliceState.sidebarCollapsed };
   }
-  if (namespace === "user") return sliceState.user || null; // session shape
   return sliceState;
 }
 
@@ -62,17 +56,6 @@ const persistMiddleware = (store) => (next) => (action) => {
     if (!key) return result;
 
     const state = store.getState();
-    const op = opOf(type);
-
-    if (namespace === "user") {
-      if (op === "login_success") writeValue(KEYS.session, { user: state.user.user });
-      else if (op === "logout_success") removeValue(KEYS.session);
-      else if (op !== "get_user_success") {
-        /* user list management (create/update/remove/get_all) */
-        writeValue(KEYS.users, state.user.users);
-      }
-      return result;
-    }
 
     writeValue(key, serialize(namespace, state[namespace]));
   } catch (error) {

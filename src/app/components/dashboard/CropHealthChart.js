@@ -10,11 +10,12 @@ import {
 import { selectHealthStatusCounts } from "../../redux/selectors/cropSelectors.js";
 import Card from "../common/Card.js";
 import EmptyState from "../common/EmptyState.js";
+import { CHART_BLACK, CHART_GREEN, CHART_GREEN_MID } from "../../assets/chartPalette.js";
 
 const COLORS = {
-  Healthy: "222C55E",
-  "Needs Attention": "2F59E0B",
-  Critical: "2DC2626",
+  Healthy: CHART_GREEN,
+  "Needs Attention": CHART_GREEN_MID,
+  Critical: CHART_BLACK,
 };
 
 export default function CropHealthChart() {
@@ -39,7 +40,10 @@ export default function CropHealthChart() {
                 isAnimationActive={false}
               >
                 {data.map((entry) => (
-                  <Cell key={entry.name} fill={COLORS[entry.name] || "264748B"} />
+                  <Cell
+                    key={entry.name}
+                    fill={COLORS[entry.name] || CHART_GREEN}
+                  />
                 ))}
               </Pie>
               <Tooltip />

@@ -1,4 +1,5 @@
 import { KEYS, ok, bad, readValue, writeValue } from "../index.js";
+import { backendEnabled, http } from "../http.js";
 import { SEED_INVENTORY } from "../../../../fake-db/seedData.js";
 import { nextPrefixedId } from "../../../utils/id.js";
 
@@ -22,10 +23,12 @@ function write(state) {
 }
 
 export function getAll() {
+  if (backendEnabled()) return http.get("/inventory");
   return ok(read(), "Inventory loaded.");
 }
 
 export function save(input) {
+  if (backendEnabled()) return http.post("/inventory", input);
   const state = read();
   const item = { ...input };
   if (!item.id) item.id = nextPrefixedId(state.items, "INV");
@@ -35,6 +38,7 @@ export function save(input) {
 }
 
 export function update(id, changes) {
+  if (backendEnabled()) return http.put(`/inventory/${id}`, changes);
   const state = read();
   const index = state.items.findIndex((entry) => String(entry.id) === String(id));
   if (index === -1) return bad("Item not found.");
@@ -44,6 +48,7 @@ export function update(id, changes) {
 }
 
 export function remove(id) {
+  if (backendEnabled()) return http.del(`/inventory/${id}`);
   const state = read();
   const next = state.items.filter((entry) => String(entry.id) !== String(id));
   if (next.length === state.items.length) return bad("Item not found.");
@@ -54,6 +59,7 @@ export function remove(id) {
 
 /* Records usage and decrements the item quantity in one transaction. */
 export function addUsage({ itemId, qty, unit, note, date }) {
+  if (backendEnabled()) return http.post("/inventory/usage", { itemId, qty, unit, note, date });
   const state = read();
   const index = state.items.findIndex((entry) => String(entry.id) === String(itemId));
   if (index === -1) return bad("Item not found.");

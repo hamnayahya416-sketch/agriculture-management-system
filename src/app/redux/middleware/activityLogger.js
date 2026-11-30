@@ -46,6 +46,8 @@ function labelFrom(payload, fallback) {
     payload.title ||
     payload.customer ||
     payload.item ||
+    payload.fullName ||
+    payload.email ||
     payload.username ||
     payload.displayName ||
     payload.label ||
@@ -64,7 +66,9 @@ const activityLogger = (store) => (next) => (action) => {
       const [verb, entity] = tracked;
       const state = store.getState();
       const current = state.user.user || previousUser;
-      const user = current ? current.username : "guest";
+      const user = current
+        ? current.username || current.email || current.fullName || "guest"
+        : "guest";
       store.dispatch(
         LOGACTIVITY({
           user,

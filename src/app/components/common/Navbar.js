@@ -6,20 +6,13 @@ import {
   IconChevron,
   IconLogout,
   IconMenu,
-  IconMoon,
-  IconSun,
   IconUser,
 } from "./icons.js";
 import { pageTitleFor } from "../../navigations.js";
 import { formatTodayLong, formatTimestamp } from "../../utils/formatters.js";
-import { LOGOUT } from "../../redux/actions/user/index.js";
-import { dismissAlert, dismissAllAlerts } from "../../redux/actions/ui/index.js";
-import { toggleTheme, showToast } from "../../redux/actions/ui/index.js";
-import {
-  selectCurrentRole,
-  selectCurrentUser,
-  selectTheme,
-} from "../../redux/selectors/entitySelectors.js";
+import { useAuth } from "../../auth/AuthContext.js";
+import { backendEnabled } from "../../redux/api/http.js";
+import { dismissAlert, dismissAllAlerts, showToast } from "../../redux/actions/ui/index.js";
 import { selectAlerts } from "../../redux/selectors/selectAlerts.js";
 
 export default function Navbar({ onToggle }) {
@@ -28,15 +21,17 @@ export default function Navbar({ onToggle }) {
   const [panelOpen, setPanelOpen] = useState(false);
 
   const alerts = useSelector(selectAlerts);
-  const theme = useSelector(selectTheme);
-  const user = useSelector(selectCurrentUser);
-  const role = useSelector(selectCurrentRole);
+  const { user, logout } = useAuth();
 
   function handleLogout() {
     setPanelOpen(false);
-    dispatch(LOGOUT());
+    logout();
     dispatch(showToast({ message: "You have been logged out.", tone: "info" }));
   }
+
+  const roleLabel = user
+    ? String(user.role).charAt(0).toUpperCase() + String(user.role).slice(1)
+    : "No role";
 
   return (
     <header className="header">
@@ -120,25 +115,25 @@ export default function Navbar({ onToggle }) {
           )}
         </div>
 
-        <button
-          type="button"
-          className="icon-btn"
-          onClick={() => dispatch(toggleTheme())}
-          aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
-          title={theme === "dark" ? "Light mode" : "Dark mode"}
-        >
-          {theme === "dark" ? <IconSun size={19} /> : <IconMoon size={19} />}
-        </button>
-
         <div className="user-chip">
           <span className="user-chip__avatar">
             <IconUser size={18} />
           </span>
           <span className="user-chip__text">
-            <b>{user || "Guest"}</b>
-            <small>{role || "No role"}</small>
+            <b>{user ? user.fullName || user.email : "Guest"}</b>
+            <small>{roleLabel}</small>
           </span>
         </div>
+
+        {backendEnabled() ? (
+          <span className="mode-indicator backend-mode">
+            <small>🔗 Backend mode (PostgreSQL)</small>
+          </span>
+        ) : (
+          <span className="mode-indicator localmode">
+            <small>💾 LocalStorage demo mode</small>
+          </span>
+        )}
 
         <button type="button" className="btn btn--ghost btn--sm" onClick={handleLogout}>
           <IconLogout size={16} />

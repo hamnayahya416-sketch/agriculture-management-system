@@ -9,13 +9,20 @@ import {
 } from "recharts";
 import { selectOrderStatusCounts } from "../../redux/selectors/summarySelectors.js";
 import Card from "../common/Card.js";
+import {
+  CHART_BLACK_SOFT,
+  CHART_GREEN,
+  CHART_GREEN_DARK,
+  CHART_GREEN_MID,
+  CHART_BLACK,
+} from "../../assets/chartPalette.js";
 
 const COLORS = {
-  Pending: "#F59E0B",
-  Processing: "#0F766E",
-  Packed: "#7C3AED",
-  Delivered: "#008631",
-  Cancelled: "#DC2626",
+  Pending: CHART_GREEN_MID,
+  Processing: CHART_GREEN_DARK,
+  Packed: CHART_BLACK_SOFT,
+  Delivered: CHART_GREEN,
+  Cancelled: CHART_BLACK,
 };
 
 export default function OrderStatusChart() {
@@ -36,7 +43,7 @@ export default function OrderStatusChart() {
               isAnimationActive={false}
             >
               {statusCounts.map((entry) => (
-                <Cell key={entry.name} fill={COLORS[entry.name] || "#64748B"} />
+                <Cell key={entry.name} fill={COLORS[entry.name] || CHART_BLACK} />
               ))}
             </Pie>
             <Tooltip />

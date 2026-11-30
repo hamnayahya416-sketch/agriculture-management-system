@@ -15,20 +15,20 @@ export const selectWeatherState = (state) => state.weather;
 export const selectActivityItems = (state) => state.activity.logs;
 export const selectDismissedAlerts = (state) => state.alerts.dismissed;
 
-/* Auth — the user slice stores { username, role, displayName }. */
+/* Auth — mirrored from the AuthContext by the user slice
+   ({ fullName, email, role }) so these selectors stay in sync. */
 export const selectAuthState = (state) => state.user;
-export const selectCurrentUser = (state) => (state.user.user ? state.user.user.username : null);
+export const selectCurrentUser = (state) =>
+  state.user.user ? state.user.user.email || state.user.user.username || null : null;
 export const selectCurrentProfile = (state) => state.user.user;
 export const selectCurrentRole = (state) => (state.user.user ? state.user.user.role : null);
-export const selectAuthError = (state) => state.user.loginError;
-export const selectLoginLoading = (state) => state.user.loginLoading;
+export const selectUserItems = (state) => state.user.users;
 
-/* Admin can edit/delete everything; Manager can only view and add. */
-export const selectCanModify = (state) => selectCurrentRole(state) === "Admin";
-export const selectIsManager = (state) => selectCurrentRole(state) === "Manager";
+/* Admin can edit/delete everything; regular users can view and add. */
+export const selectCanModify = (state) =>
+  String(selectCurrentRole(state) || "").toLowerCase() === "admin";
 
 export const selectUiState = (state) => state.ui;
-export const selectTheme = (state) => state.ui.theme;
 export const selectToast = (state) => state.ui.toast;
 export const selectSidebarOpen = (state) => state.ui.sidebarOpen;
 export const selectSidebarCollapsed = (state) => state.ui.sidebarCollapsed;

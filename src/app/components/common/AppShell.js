@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { useDispatch, useSelector } from "react-redux";
+import { useDispatch } from "react-redux";
 import { Outlet, useLocation } from "react-router-dom";
 import Sidebar from "./Sidebar.js";
 import Navbar from "./Navbar.js";
@@ -10,16 +10,10 @@ import {
   toggleSidebar,
   toggleSidebarCollapsed,
 } from "../../redux/actions/ui/index.js";
-import { selectTheme } from "../../redux/selectors/entitySelectors.js";
 
 export default function AppShell() {
   const dispatch = useDispatch();
   const location = useLocation();
-  const theme = useSelector(selectTheme);
-
-  useEffect(() => {
-    document.documentElement.setAttribute("data-theme", theme);
-  }, [theme]);
 
   useEffect(() => {
     dispatch(closeSidebar());

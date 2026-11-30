@@ -1,10 +1,9 @@
-import { useSelector } from "react-redux";
-import { selectCurrentRole } from "../redux/selectors/entitySelectors.js";
+import { useAuth } from "../auth/AuthContext.js";
 
-/* Role helper: role, canEdit (Admin only), canDelete (Admin only), canAdd. */
+/* Role helper: role, isAdmin, canEdit/canDelete (admin only), canAdd. */
 export default function useRole() {
-  const role = useSelector(selectCurrentRole);
-  const isAdmin = role === "Admin";
+  const { user, isAdmin } = useAuth();
+  const role = user ? user.role : null;
   return {
     role,
     isAdmin,

@@ -1,4 +1,5 @@
 import { KEYS, ok, bad, readValue, writeValue, removeValue } from "../index.js";
+import { backendEnabled, http } from "../http.js";
 import { SEED_ACTIVITY } from "../../../../fake-db/seedData.js";
 import { nextPrefixedId } from "../../../utils/id.js";
 
@@ -15,10 +16,14 @@ function read() {
 }
 
 export function getAll() {
+  if (backendEnabled()) return http.get("/activity");
   return ok(read(), "Activity loaded.");
 }
 
 export function log(entry) {
+  // In backend mode the server records every add/edit/delete itself,
+  // so the client log call becomes a no-op (avoids double entries).
+  if (backendEnabled()) return ok(null, "Log entry saved.");
   const list = read();
   const record = { ...entry };
   if (!record.id) record.id = nextPrefixedId(list, "ACT");
@@ -30,6 +35,7 @@ export function log(entry) {
 }
 
 export function clear() {
+  if (backendEnabled()) return http.del("/activity");
   if (!removeValue(KEYS.activity)) return bad("Could not clear the activity log.");
   return ok([], "Activity log cleared.");
 }

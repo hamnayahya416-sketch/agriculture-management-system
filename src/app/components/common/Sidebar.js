@@ -3,12 +3,30 @@ import { NavLink } from "react-router-dom";
 import { IconClose, IconLeaf } from "./icons.js";
 import { NAV } from "../../navigations.js";
 import { closeSidebar } from "../../redux/actions/ui/index.js";
-import { selectSidebarCollapsed, selectSidebarOpen } from "../../redux/selectors/entitySelectors.js";
+import { useAuth } from "../../auth/AuthContext.js";
+import {
+  selectSidebarCollapsed,
+  selectSidebarOpen,
+} from "../../redux/selectors/entitySelectors.js";
 
 export default function Sidebar() {
   const dispatch = useDispatch();
   const open = useSelector(selectSidebarOpen);
   const collapsed = useSelector(selectSidebarCollapsed);
+  const { user, isAdmin } = useAuth();
+  const role = user ? user.role : null;
+
+  /* Items may declare `roles`; only those entries are shown to other roles. */
+  const visibleNav = NAV.map((section) => ({
+    ...section,
+    items: section.items.filter(
+      (item) =>
+        !item.roles ||
+        item.roles.some(
+          (allowed) => String(allowed).toLowerCase() === String(role || "").toLowerCase()
+        )
+    ),
+  })).filter((section) => section.items.length > 0);
 
   return (
     <>
@@ -37,7 +55,7 @@ export default function Sidebar() {
         </div>
 
         <nav className="sidebar__nav">
-          {NAV.map((section) => (
+          {visibleNav.map((section) => (
             <div className="nav-group" key={section.group}>
               <span className="nav-group__label">{section.group}</span>
               {section.items.map((item) => {
@@ -63,7 +81,7 @@ export default function Sidebar() {
 
         <div className="sidebar__foot">
           <span>AgriCore v2.0</span>
-          <span>Redux edition</span>
+          <span>{isAdmin ? "Admin" : "User"} mode</span>
         </div>
       </aside>
     </>

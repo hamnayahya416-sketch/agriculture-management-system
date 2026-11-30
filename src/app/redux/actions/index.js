@@ -10,7 +10,6 @@ export * from "./workers/index.js";
 export * from "./attendance/index.js";
 export * from "./equipment/index.js";
 export * from "./maintenance/index.js";
-export * from "./user/index.js";
 export * from "./weather/index.js";
 export * from "./activity/index.js";
 export * from "./ui/index.js";

@@ -1,12 +1,16 @@
-import { useSelector } from "react-redux";
+import { useState } from "react";
 import { Navigate } from "react-router-dom";
 import LoginForm from "../auth/LoginForm.js";
-import { selectCurrentUser } from "../redux/selectors/entitySelectors.js";
+import { useAuth } from "../auth/AuthContext.js";
 import { IconLeaf } from "../components/common/icons.js";
 
 export default function Login() {
-  const user = useSelector(selectCurrentUser);
+  const { user } = useAuth();
+  const [mode, setMode] = useState("signin");
+  /* Already signed in → straight to the (role aware) dashboard. */
   if (user) return <Navigate to="/dashboard" replace />;
+
+  const isRegister = mode === "register";
 
   return (
     <div className="login-page">
@@ -21,12 +25,14 @@ export default function Login() {
           </div>
         </div>
 
-        <h1>Welcome back</h1>
+        <h1>{isRegister ? "Create your account" : "Welcome back"}</h1>
         <p className="muted">
-          Sign in to manage crops, harvests, buyers, tasks and reports.
+          {isRegister
+            ? "Register to start managing crops, harvests, buyers, tasks and reports."
+            : "Sign in to manage crops, harvests, buyers, tasks and reports."}
         </p>
 
-        <LoginForm />
+        <LoginForm mode={mode} onModeChange={setMode} />
 
         <p className="login-card__note">
           U Devs (SMC-Private) Limited · Internship Batch 6 · Hamna Yahya

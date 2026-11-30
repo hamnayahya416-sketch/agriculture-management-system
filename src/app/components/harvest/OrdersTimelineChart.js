@@ -12,6 +12,7 @@ import {
 } from "recharts";
 import { selectOrdersOverTime } from "../../redux/selectors/summarySelectors.js";
 import Card from "../common/Card.js";
+import { CHART_BLACK, CHART_GREEN, CHART_GRID } from "../../assets/chartPalette.js";
 
 export default function OrdersTimelineChart() {
   const data = useSelector(selectOrdersOverTime);
@@ -21,7 +22,7 @@ export default function OrdersTimelineChart() {
       <div className="chart-box">
         <ResponsiveContainer width="100%" height="100%">
           <ComposedChart data={data}>
-            <CartesianGrid strokeDasharray="4 4" stroke="var(--border)" vertical={false} />
+            <CartesianGrid strokeDasharray="4 4" stroke={CHART_GRID} vertical={false} />
             <XAxis dataKey="label" fontSize={12} tickLine={false} axisLine={false} />
             <YAxis yAxisId="left" fontSize={12} tickLine={false} axisLine={false} />
             <YAxis
@@ -38,7 +39,7 @@ export default function OrdersTimelineChart() {
               yAxisId="left"
               dataKey="revenue"
               name="Revenue ($)"
-              fill="1166534"
+              fill={CHART_GREEN}
               radius={[6, 6, 0, 0]}
               isAnimationActive={false}
             />
@@ -46,7 +47,7 @@ export default function OrdersTimelineChart() {
               yAxisId="right"
               dataKey="orders"
               name="Orders"
-              stroke="1F59E0B"
+              stroke={CHART_BLACK}
               strokeWidth={2.5}
               dot={{ r: 3 }}
               isAnimationActive={false}

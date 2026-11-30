@@ -1,4 +1,5 @@
 import { KEYS, ok, bad, readList, writeList } from "../index.js";
+import { backendEnabled, http } from "../http.js";
 import { SEED_ATTENDANCE } from "../../../../fake-db/seedData.js";
 import { nextPrefixedId } from "../../../utils/id.js";
 
@@ -14,11 +15,13 @@ function hasDuplicate(list, workerId, date, ignoreId) {
 }
 
 export function getAll() {
+  if (backendEnabled()) return http.get("/attendance");
   return ok(read(), "Attendance loaded.");
 }
 
 /* One record per worker per day — duplicates are blocked here. */
 export function save(input) {
+  if (backendEnabled()) return http.post("/attendance", input);
   const list = read();
   if (!input || !input.workerId || !input.date) {
     return bad("Worker and date are required.");
@@ -35,6 +38,7 @@ export function save(input) {
 }
 
 export function update(id, changes) {
+  if (backendEnabled()) return http.put(`/attendance/${id}`, changes);
   const list = read();
   const index = list.findIndex((entry) => String(entry.id) === String(id));
   if (index === -1) return bad("Attendance record not found.");
@@ -50,6 +54,7 @@ export function update(id, changes) {
 }
 
 export function remove(id) {
+  if (backendEnabled()) return http.del(`/attendance/${id}`);
   const list = read();
   const next = list.filter((entry) => String(entry.id) !== String(id));
   if (next.length === list.length) return bad("Attendance record not found.");

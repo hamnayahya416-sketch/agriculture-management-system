@@ -2,9 +2,6 @@ import { UI, ALERT } from "../../utilities.js";
 
 /* Plain action creators — no async work lives here. */
 
-export const setTheme = (theme) => ({ type: UI.SETTHEME, payload: theme });
-export const toggleTheme = () => ({ type: UI.TOGGLETHEME });
-
 export const showToast = (payload) => ({
   type: UI.SHOWTOAST,
   payload: payload && payload.message

@@ -1,31 +1,17 @@
 import { UI } from "../../utilities.js";
 import { KEYS, readValue } from "../../api/index.js";
 
-/* Theme + sidebar state is restored from storage when the store is created. */
-function hydrate() {
-  const saved = readValue(KEYS.ui, null);
-  return {
-    theme: saved && saved.theme === "dark" ? "dark" : "light",
-    sidebarCollapsed: Boolean(saved && saved.sidebarCollapsed),
-  };
-}
-
-const saved = hydrate();
+/* Sidebar state is restored from storage when the store is created. */
+const saved = readValue(KEYS.ui, null);
 
 const initialState = {
-  theme: saved.theme,
   toast: null,
   sidebarOpen: false,
-  sidebarCollapsed: saved.sidebarCollapsed,
+  sidebarCollapsed: Boolean(saved && saved.sidebarCollapsed),
 };
 
 export default function uiReducer(state = initialState, action) {
   switch (action.type) {
-    case UI.SETTHEME:
-      return { ...state, theme: action.payload === "dark" ? "dark" : "light" };
-    case UI.TOGGLETHEME:
-      return { ...state, theme: state.theme === "dark" ? "light" : "dark" };
-
     case UI.SHOWTOAST:
       return {
         ...state,
