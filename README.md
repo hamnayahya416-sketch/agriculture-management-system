@@ -72,7 +72,11 @@ On first load a default admin is seeded:
 | Admin | `admin@agricore.com` | `Admin@123` | View, add, edit, delete everything + manage users |
 
 * Sign in at `/login` with **email + password** (the login card shows a fill-in hint for the default admin).
-* There is **no public signup** — only an admin can create accounts, at
+* The login card has a **Create account** tab for self-registration
+  (validated: full name, e-mail, minimum 6-character password, matching
+  confirmation — the new account gets the `user` role and is signed in
+  immediately).
+* An admin can additionally create and delete accounts at
   `/users` (*Register / Manage Users*, admin-only route + sidebar item).
 * Both roles land on `/dashboard`; admins additionally see the
   *Administration* card and the *Register / Manage Users* menu entry.
