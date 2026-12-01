@@ -1,13 +1,15 @@
 {
   "files": {
-    "main.css": "/agriculture-management-system/static/css/main.70f45c77.css",
-    "main.js": "/agriculture-management-system/static/js/main.ca0d18cc.js",
-    "index.html": "/agriculture-management-system/index.html",
-    "main.70f45c77.css.map": "/agriculture-management-system/static/css/main.70f45c77.css.map",
-    "main.ca0d18cc.js.map": "/agriculture-management-system/static/js/main.ca0d18cc.js.map"
+    "main.css": "./static/css/main.440ba8b7.css",
+    "main.js": "./static/js/main.2782b3dd.js",
+    "static/js/104.536509ae.chunk.js": "./static/js/104.536509ae.chunk.js",
+    "index.html": "./index.html",
+    "main.440ba8b7.css.map": "./static/css/main.440ba8b7.css.map",
+    "main.2782b3dd.js.map": "./static/js/main.2782b3dd.js.map",
+    "104.536509ae.chunk.js.map": "./static/js/104.536509ae.chunk.js.map"
   },
   "entrypoints": [
-    "static/css/main.70f45c77.css",
-    "static/js/main.ca0d18cc.js"
+    "static/css/main.440ba8b7.css",
+    "static/js/main.2782b3dd.js"
   ]
 }
