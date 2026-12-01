@@ -45,7 +45,7 @@ export function clearSession() {
   removeValue(KEYS.session);
 }
 
-let unauthorizedHandlers = new Set;
+let unauthorizedHandlers = new Set();
 
 /* Registered by src/index.js (toast) and AuthContext (session cleanup) so an
    expired token signs the user out everywhere. Returns an unsubscribe fn. */
