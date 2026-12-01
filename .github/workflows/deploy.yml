@@ -5,8 +5,10 @@
 name: Deploy to GitHub Pages
 
 on:
-  push:
-    branches: [main]
+  # Push-triggering is off while your account's runners are not picking up
+  # jobs (runs sat "queued" until GitHub cancelled them). Keep the manual
+  # trigger so you can start a deploy from the Actions tab and read the
+  # error there; switch back to `push: branches: [main]` once runners work.
   workflow_dispatch:
 
 permissions:

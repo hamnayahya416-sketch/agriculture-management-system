@@ -27,18 +27,34 @@ npm run build      # production build
 npm run deploy     # build + publish to GitHub Pages (manual)
 ```
 
-### Automatic deployment (GitHub Actions)
+### Publishing to GitHub Pages (what this repo uses)
 
-`.github/workflows/deploy.yml` runs on every push to `main`:
+The built site is committed **at the repository root** (`index.html`,
+`static/`, `.nojekyll`), and Pages is configured as
+**Settings → Pages → Source → Deploy from a branch → `main` / root**.
 
-1. `npm ci`
-2. `CI=true npm test -- --watchAll=false` — the deploy is skipped if a test fails
-3. `npm run build`
-4. uploads `build/` as the GitHub Pages artifact and publishes it
+After any code change:
 
-**Repo → Settings → Pages → Source** must be set to **GitHub Actions** for the
-workflow to publish. The site is fully static (HashRouter + `"homepage": "."`
-relative assets), so no server is needed.
+```bash
+npm run pages      # npm run build + copy the build to the repo root
+git add -A && git commit -m "Update the published site" && git push
+```
+
+GitHub then republishes the site in ~30 seconds.
+
+### GitHub Actions (optional alternative)
+
+`.github/workflows/deploy.yml` can do this automatically instead: on every
+push to `main` it runs `npm ci`, then `CI=true npm test -- --watchAll=false`,
+then `npm run build`, uploads `build/` as the Pages artifact and publishes it.
+To use it, switch **Settings → Pages → Source** to **GitHub Actions** and
+remove the root `index.html` / `static/` (the two sources must not fight).
+
+`npm run deploy` (the `gh-pages` package) is a third option that publishes to
+a separate `gh-pages` branch.
+
+The site is fully static (HashRouter + `"homepage": "."` relative assets), so
+no server is needed.
 
 ### Full stack (frontend + PostgreSQL backend)
 
