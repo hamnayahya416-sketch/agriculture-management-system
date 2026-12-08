@@ -20,6 +20,7 @@ and **role-based authentication**.
 ### Frontend only (demo mode — what the live site runs)
 
 ```bash
+cd frontend       # the React app lives in frontend/
 npm install
 npm start          # dev server → http://localhost:3000
 npm test           # jest tests (CI mode: CI=true npm test -- --watchAll=false)
@@ -36,7 +37,9 @@ The built site is committed **at the repository root** (`index.html`,
 After any code change:
 
 ```bash
-npm run pages      # npm run build + copy the build to the repo root
+cd frontend
+npm run pages      # build + copy frontend/build to the repository root
+cd ..
 git add -A && git commit -m "Update the published site" && git push
 ```
 
@@ -46,7 +49,8 @@ GitHub then republishes the site in ~30 seconds.
 
 `.github/workflows/deploy.yml` can do this automatically instead: on every
 push to `main` it runs `npm ci`, then `CI=true npm test -- --watchAll=false`,
-then `npm run build`, uploads `build/` as the Pages artifact and publishes it.
+then `npm run build` (all inside `frontend/`), uploads `frontend/build/` as the
+Pages artifact and publishes it.
 To use it, switch **Settings → Pages → Source** to **GitHub Actions** and
 remove the root `index.html` / `static/` (the two sources must not fight).
 
@@ -70,7 +74,7 @@ npm run seed                       # tables + demo data + admin/manager users
 npm run dev                        # API → http://localhost:5000/api/health
 
 # 3. Frontend — in a second terminal, point it at the API
-cd ..
+cd frontend
 REACT_APP_API_BASE_URL=http://localhost:5000/api npm start
 ```
 
@@ -106,7 +110,7 @@ On first load a default admin is seeded:
 | Admin   | `admin`   | `Admin@123`  | View, add, edit, delete everything   |
 | Manager | `manager` | `Manager@123`| View + add only (no edit/delete)     |
 
-Frontend authentication itself is handled by `src/app/auth/AuthContext.js`
+Frontend authentication itself is handled by `frontend/src/context/AuthContext.js`
 (localStorage), so the GitHub Pages deployment never needs the backend.
 
 ---
@@ -124,7 +128,7 @@ bcryptjs · multer (buyer photo upload) · helmet · cors · morgan · express-r
 ## Design theme
 
 Single theme matching the reference design: **dark-green page, lighter green cards,
-white/light text** — driven by the tokens in `src/index.css` `:root`:
+white/light text** — driven by the tokens in `frontend/src/index.css` `:root`:
 
 | Token | Value | Used for |
 | ----- | ----- | -------- |
@@ -144,7 +148,7 @@ Rules enforced across `index.css`, `custom.css`, charts and seed avatars:
 * Status colors use white text on deep-green fills; errors are white text with a
   white accent border.
 * Text on deep-green chrome (sidebar, navbar, table headers) is white.
-* Charts use `src/app/assets/chartPalette.js` (bright green, deep green, white + alphas).
+* Charts use `frontend/src/assets/chartPalette.js` (bright green, deep green, white + alphas).
 * Dark-green scrollbars, bright-green focus rings, green checkbox/radio accents.
 * Print styles flip to white background + black text for paper.
 * No blue/orange/red/violet accents anywhere.
@@ -153,38 +157,70 @@ Rules enforced across `index.css`, `custom.css`, charts and seed avatars:
 
 ## Project structure
 
-```
-backend/                 Express + Sequelize API
-├── app.js               express app: cors/helmet/morgan/static + 12 route mounts
-├── config/db.js         Sequelize instance (postgres) + authenticate/connect
-├── seed.js              sync + seed admin/manager users and sample farm data
-├── models/              13 models (crop, order, buyer, task, expense, inventory,
-│                        inventoryUsage, worker, attendance, equipment,
-│                        maintenance, activity, user) + associations
-├── controllers/         thin controllers (user, buyer, inventory, activity are custom)
-├── utils/crudFactory    shared CRUD + activity logging + React/PDF field aliases
-├── middleware/          authMiddleware (protect/authorize), uploadMiddleware (multer),
-│                        errorMiddleware
-├── routes/              12 routers
-└── public/Images/       uploaded buyer photos (git-ignored)
+> Annotated tree with one line per folder: [`docs/PROJECT_STRUCTURE.md`](docs/PROJECT_STRUCTURE.md).
+> Every file moved during the restructure: [`docs/RESTRUCTURE_LOG.md`](docs/RESTRUCTURE_LOG.md).
 
-src/
-├ index.js                 Provider + HashRouter bootstrap, dispatches GET* rehydration
-├ index.css                dark-green/black/white token palette (--primary … --border)
-├ App.jsx                  routes + AuthProvider
-├ fake-db/seedData.js      demo seeds (crops, orders, buyers, tasks, expenses, inventory, activity)
-└ app/
-    ├── components/          crops · harvest · buyers · tasks · expenses · inventory · workers ·
-    │                        equipment · maintenance · users (RegisterUserForm, UserTable) ·
-    │                        dashboard · reports · common
-    ├── views/               page components (Login, Dashboard, Crops, … Users, Reports, NotFound)
-    ├── auth/                AuthContext (login/logout/registerUser/removeUser + session seed),
-    │                        authStorage (agricore_users / agricore_session), passwords (SHA-256),
-    │                        LoginForm, ProtectedRoute, AdminRoute
-    ├── hooks/               useWeather, useRole
-    ├── utils/               validators, formatters, id, exportCsv
-    ├── assets/              chartPalette.js (chart colors) · styles/custom.css (print, bootstrap overrides)
-    └── redux/               actions · api · reducers · selectors · middleware · store
+```text
+.
++-- frontend/                      React app (Create React App) - run every npm command here
+|   +-- package.json               scripts: start - build - test - pages - deploy (homepage: ".")
+|   +-- .env.example               REACT_APP_API_BASE_URL (copy to frontend/.env)
+|   +-- public/                    index.html, manifest.json, robots.txt, .nojekyll
+|   +-- scripts/publish-pages.js   copies build/ to the repository root for GitHub Pages
+|   +-- node_modules/              dependencies (git-ignored)
+|   +-- build/                     production output (git-ignored)
+|   +-- src/
+|       +-- index.js               Provider + HashRouter bootstrap, dispatches GET* rehydration
+|       +-- index.css              dark-green/black/white token palette (--primary ... --border)
+|       +-- App.jsx                route table + AuthProvider
+|       +-- App.test.js            render tests: login page + protected routes
+|       +-- setupTests.js          jest setup (TextEncoder shim, jest-dom matchers)
+|       +-- components/            feature UI - common (Card, Table, Modal, Navbar, Sidebar, icons),
+|       |                          dashboard, crops, harvest, buyers, tasks, expenses, inventory,
+|       |                          workers, attendance, equipment, maintenance, users, reports, auth
+|       +-- pages/                 route-level views: Login, Dashboard, Crops, HarvestOrders,
+|       |                          Buyers, Tasks, Expenses, Inventory, Workers, Attendance,
+|       |                          Equipment, Maintenance, Users, Reports, NotFound, ComingSoon
+|       +-- routes/                navigations.js (menu + page titles), ProtectedRoute, AdminRoute
+|       +-- context/               AuthContext (login/logout/register/remove), authStorage,
+|       |                          passwords (SHA-256), auth.test.js
+|       +-- services/              network + demo transport: http.js (axios, JWT, auto sign-out),
+|       |                          api/<entity>/ (backend call or localStorage), realtime.js
+|       |                          (Socket.IO + cross-tab events), fake-db/seedData.js (demo seeds)
+|       +-- store/                 Redux Toolkit: actions (thunks), reducers (factory + slices),
+|       |                          selectors, middleware (persist, activityLogger), store/, utilities
+|       +-- utils/                 validators, formatters, id, exportCsv
+|       +-- hooks/                 useWeather, useRole, useDebounce, useLocalStorage
+|       +-- assets/                chartPalette.js, styles/custom.css (print/bootstrap overrides)
+
++-- backend/                       Express + PostgreSQL API
+|   +-- package.json               start - dev - seed - test - test:db (entry: src/server.js)
+|   +-- .env.example               PORT, CORS_ORIGIN, DB_*, JWT_*, DB_SYNC (copy to backend/.env)
+|   +-- .gitignore                 .env, node_modules, public/Images/*
+|   +-- public/Images/             uploaded buyer photos (git-ignored)
+|   +-- node_modules/              dependencies (git-ignored)
+|   +-- src/
+|       +-- server.js              ENTRY POINT: dotenv -> PostgreSQL -> Socket.IO -> listen(:5000)
+|       +-- app.js                 express app: cors/helmet/morgan/static + 12 route mounts
+|       +-- realtime.js            Socket.IO helper - broadcasts crops:changed
+|       +-- config/                db.js (Sequelize instance), cors.js (allowed origins)
+|       +-- models/                13 models + associations.js + index.js
+|       +-- controllers/           request handlers (user, buyer, inventory, activity are custom)
+|       +-- routes/                12 express routers mounted under /api
+|       +-- middleware/            authMiddleware (protect/authorize), uploadMiddleware (multer),
+|       |                          errorMiddleware (404 + central error handler)
+|       +-- migrations/            notes for real migrations (Sequelize sync is the default)
+|       +-- seeders/seed.js        creates tables + admin/manager accounts + sample farm data
+|       +-- utils/                 crudFactory, crudRoutes, response, ownership, usernames,
+|       |                          generateToken, testConnection
+|       +-- tests/                 node:test suites: ownership, response, usernames
+
++-- docs/PROJECT_STRUCTURE.md      directory tree with a one-line explanation per folder
++-- .github/workflows/deploy.yml   Actions alternative: npm ci -> test -> build -> deploy Pages
++-- static/  index.html  asset-manifest.json  manifest.json  robots.txt  .nojekyll
+|                                built site published from the repository root (GitHub Pages)
++-- .env.example                   environment registry - placeholders only, never real secrets
++-- README.md  .gitignore
 ```
 
 ---
@@ -215,40 +251,44 @@ src/
 
 Every module follows the mandated flow: **component → thunk → `*_REQUEST` → api → `*_SUCCESS`/`*_FAILURE` → reducer**.
 
-```
-src/app/redux/
-├── utilities.js            REQUEST/SUCCESS/FAILURE helpers + every action-type constant
-│                           (CROP_REQUEST, ORDER_REQUEST, USER_REQUEST, WEATHER_REQUEST, UI, ALERT …)
-├── store/index.js          configureStore (serializableCheck off, devTools outside production)
-├── api/                    promise-based adapter → { data: { succeeded, message, data } }
-│   ├── http.js             axios client for the backend (Bearer JWT, auto sign-out on 401,
-│   │                       enabled only when REACT_APP_API_BASE_URL is set)
-│   ├── index.js            KEYS, ok/bad, readList/writeList/readValue/writeValue/uid (localStorage demo mode)
-│   ├── crops|orders|buyers|tasks|expenses|inventory/
-│   ├── workers|attendance|equipment|maintenance/
-│   ├── activity/           get/log/clear (max 300 entries)
-│   └── weather/            axios → Open-Meteo forecast (5-day), normalised payload
-├── actions/                thunks named GETCROPS/ADDCROP/UPDATECROP/REMOVECROP, SAVEBUYER,
-│                           ADDUSAGE, FETCHWEATHER … all (data, moveToNext, failure)
-│                           └── ui/index.js plain creators: showToast, toggleSidebar, dismissAlert …
-├── reducers/
-│   ├── factory.js          createCrudReducer — 12 CRUD flags (get/add/update/remove × request/success/failure)
-│   ├── crops|orders|buyers|tasks|expenses|workers|attendance|equipment|maintenance/
-│   ├── inventory/          items + usageHistory (usage decrements stock in the api)
-│   ├── user/               { user:{fullName,email,role}, users[] } — mirror of the AuthContext
-│   │                       session (AuthContext owns auth persistence)
-│   ├── weather/            { status, data, error, lastUpdated }
-│   ├── activity/           { logs[] }   alerts/ { dismissed[] }   ui/ { toast, sidebar }
-│   └── index.js            combineReducers — 15 slices
-├── selectors/              components read state only through selectors
-│   ├── entitySelectors.js  selectCropItems, selectWorkerItems, selectCurrentRole, selectCanModify …
-│   ├── cropSelectors.js    stock rows, available stock, options, health counts, filters
-│   ├── buyerSelectors|taskSelectors|summarySelectors|reportSelectors|weatherSelectors
-│   └── selectAlerts|selectLowStock|selectDueCrops|selectProfitByCrop
-└── middleware/
-    ├── persistMiddleware.js  only *_success actions → write the changed namespace to localStorage (demo mode)
-    └── activityLogger.js     *_success add/edit/delete/login → LOGACTIVITY thunk → activity log
-                              (no-op for CRUD in backend mode — the server writes the audit trail)
+```text
+frontend/src/store/          Redux core - no direct network access
++-- utilities.js            REQUEST/SUCCESS/FAILURE helpers + every action-type constant
+|                           (CROP_REQUEST, ORDER_REQUEST, USER_REQUEST, WEATHER_REQUEST, UI, ALERT ...)
++-- store/index.js          configureStore (serializableCheck off, devTools outside production)
++-- actions/                thunks named GETCROPS/ADDCROP/UPDATECROP/REMOVECROP, SAVEBUYER,
+|                           ADDUSAGE, FETCHWEATHER ... all (data, moveToNext, failure)
+|   +-- ui/index.js         plain creators: showToast, toggleSidebar, dismissAlert ...
++-- reducers/
+|   +-- factory.js          createCrudReducer - 12 CRUD flags (get/add/update/remove x request/success/failure)
+|   +-- crops|orders|buyers|tasks|expenses|workers|attendance|equipment|maintenance/
+|   +-- inventory/          items + usageHistory (usage decrements stock in the api)
+|   +-- user/               { user:{fullName,email,role}, users[] } - mirror of the AuthContext
+|   |                       session (AuthContext owns auth persistence)
+|   +-- weather/            { status, data, error, lastUpdated }
+|   +-- activity/ {logs[]}  alerts/ {dismissed[]}   ui/ {toast, sidebar}
++-- index.js                combineReducers - 15 slices
++-- selectors/              components read state only through selectors
+|   +-- entitySelectors.js  selectCropItems, selectWorkerItems, selectCurrentRole, selectCanModify ...
+|   +-- cropSelectors.js    stock rows, available stock, options, health counts, filters
+|   +-- buyerSelectors|taskSelectors|summarySelectors|reportSelectors|weatherSelectors
++-- selectAlerts|selectLowStock|selectDueCrops|selectProfitByCrop
++-- middleware/
+    +-- persistMiddleware.js  only *_success actions -> write the changed namespace to localStorage (demo mode)
+    +-- activityLogger.js    *_success add/edit/delete/login -> LOGACTIVITY thunk -> activity log
+                            (no-op for CRUD in backend mode - the server writes the audit trail)
+
+frontend/src/services/       everything that talks to a network or a storage adapter
++-- http.js                  axios client for the backend (Bearer JWT, auto sign-out on 401,
+|                            enabled only when REACT_APP_API_BASE_URL is set)
++-- index.js                 KEYS, ok/bad, readList/writeList/readValue/writeValue/uid (localStorage)
++-- api/                     promise-based adapter -> { data: { succeeded, message, data } }
+|   +-- crops|orders|buyers|tasks|expenses|inventory/
+|   +-- workers|attendance|equipment|maintenance/
+|   +-- activity/            get/log/clear (max 300 entries)
+|   +-- weather/             axios -> Open-Meteo forecast (5-day), normalised payload
++-- realtime.js              Socket.IO client + cross-tab storage events (Module 1 live updates)
++-- fake-db/seedData.js      demo seeds (crops, orders, buyers, tasks, expenses, inventory, activity)
 ```
 
 ## Data flow
@@ -277,7 +317,7 @@ component re-renders
 * Derived data (stock = harvestQty − sold, overdue = dueDate < today, summaries)
   is computed only in selectors, never stored.
 * Rehydration on app start: the `AuthProvider` restores `agricore_session`, and
-  `GETCROPS/GETORDERS/…/GETACTIVITY` are dispatched from `src/index.js`
+  `GETCROPS/GETORDERS/…/GETACTIVITY` are dispatched from `frontend/src/index.js`
   (localStorage + demo seeds in demo mode, or the API when `REACT_APP_API_BASE_URL` is set).
 
 ### localStorage keys
@@ -292,10 +332,10 @@ seeded default admin), `agricore_session` (current user)
 
 ## Backend (PostgreSQL + Express)
 
-The Redux api layer (`src/app/redux/api/*`) picks its transport at runtime:
+The Redux services layer (`frontend/src/services/api/*`) picks its transport at runtime:
 
 - **`REACT_APP_API_BASE_URL` set** → every call goes to the Express API through
-  `src/app/redux/api/http.js` (axios, `Authorization: Bearer <jwt>`, 401 → auto sign-out).
+  `frontend/src/services/http.js` (axios, `Authorization: Bearer <jwt>`, 401 → auto sign-out).
 - **Not set** → the original localStorage adapter keeps working (GitHub Pages demo).
 
 > **Note:** sign-in, sign-out, registration and user management run entirely in
@@ -339,7 +379,7 @@ See `backend/.env.example` — `PORT`, `CORS_ORIGIN`, `DB_NAME/USER/PASSWORD/HOS
 
 ```bash
 cd backend
-node testConnection.js    # verify database credentials without starting the server
+npm run test:db           # verify database credentials without starting the server
 npm run seed              # create tables + demo data (idempotent)
 npm start                 # production start
 npm run dev               # nodemon
@@ -352,15 +392,16 @@ auto-refreshed every 10 minutes via the `useWeather` hook + `FETCHWEATHER` thunk
 
 ## Validation
 
-Every form validates inline with `src/app/utils/validators.js` (required, CNIC = 13 digits with
+Every form validates inline with `frontend/src/utils/validators.js` (required, CNIC = 13 digits with
 live dash formatting, quantity ≤ available stock, dates, amounts, image JPG/PNG ≤ 1 MB)
 plus success/error toasts via `showToast`.
 
 ## Tests
 
-`src/App.test.js` — renders the login page and blocks protected pages for unauthenticated users.
+`frontend/src/App.test.js` — renders the login page and blocks protected pages for unauthenticated users.
 
 ```bash
+cd frontend
 CI=true npm test -- --watchAll=false
 ```
 
@@ -368,7 +409,7 @@ Backend checks (no test framework — plain scripts):
 
 ```bash
 cd backend
-node testConnection.js    # DB credentials + connectivity
+npm run test:db          # DB credentials + connectivity
 npm run seed              # schema + demo data
 npm start & curl http://localhost:5000/api/health
 ```

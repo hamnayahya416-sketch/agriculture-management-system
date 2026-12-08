@@ -3,13 +3,13 @@
   "version": "1.0.0",
   "private": true,
   "description": "Express + PostgreSQL (Sequelize) API for the AgriCore agriculture management system",
-  "main": "app.js",
+  "main": "src/server.js",
   "scripts": {
-    "start": "node app.js",
-    "dev": "nodemon app.js",
-    "seed": "node seed.js",
-    "test": "node --test \"tests/*.test.js\"",
-    "test:db": "node testConnection.js"
+    "start": "node src/server.js",
+    "dev": "nodemon src/server.js",
+    "seed": "node src/seeders/seed.js",
+    "test": "node --test \"src/tests/*.test.js\"",
+    "test:db": "node src/utils/testConnection.js"
   },
   "keywords": [
     "agriculture",

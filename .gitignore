@@ -1,7 +1,30 @@
+# --- dependencies (never committed) ---
 node_modules/
+
+# --- build output ---
 build/
 dist/
+coverage/
+*.tsbuildinfo
+
+# --- environment / secrets (placeholders live in *.env.example) ---
 .env
-.DS_Store
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# --- logs ---
 *.log
 npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# --- backups / archives ---
+*.zip
+
+# --- OS / editor noise ---
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
